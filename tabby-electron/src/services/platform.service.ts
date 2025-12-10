@@ -5,7 +5,7 @@ import * as os from 'os'
 import promiseIpc, { RendererProcessType } from 'electron-promise-ipc'
 import { execFile } from 'mz/child_process'
 import { Injectable, NgZone } from '@angular/core'
-import { PlatformService, ClipboardContent, Platform, MenuItemOptions, MessageBoxOptions, MessageBoxResult, DirectoryUpload, FileUpload, FileDownload, DirectoryDownload, FileUploadOptions, wrapPromise, TranslateService, FileTransfer, PlatformTheme } from 'tabby-core'
+import { PlatformService, ClipboardContent, ClipboardImageData, Platform, MenuItemOptions, MessageBoxOptions, MessageBoxResult, DirectoryUpload, FileUpload, FileDownload, DirectoryDownload, FileUploadOptions, wrapPromise, TranslateService, FileTransfer, PlatformTheme } from 'tabby-core'
 import { ElectronService } from '../services/electron.service'
 import { ElectronHostWindow } from './hostWindow.service'
 import { ShellIntegrationService } from './shellIntegration.service'
@@ -68,6 +68,23 @@ export class ElectronPlatformService extends PlatformService {
 
     setClipboard (content: ClipboardContent): void {
         require('@electron/remote').clipboard.write(content)
+    }
+
+    readClipboardImage (): ClipboardImageData | null {
+        const image = this.electron.clipboard.readImage()
+        if (image.isEmpty()) {
+            return null
+        }
+        const size = image.getSize()
+        return {
+            data: image.toPNG(),
+            width: size.width,
+            height: size.height,
+        }
+    }
+
+    hasClipboardImage (): boolean {
+        return !this.electron.clipboard.readImage().isEmpty()
     }
 
     async installPlugin (name: string, version: string): Promise<void> {

@@ -13,6 +13,7 @@ import { ResizeEvent, BaseTerminalProfile } from './interfaces'
 import { TerminalDecorator } from './decorator'
 import { SearchPanelComponent } from '../components/searchPanel.component'
 import { MultifocusService } from '../services/multifocus.service'
+import { ImagePasteService } from '../services/imagePaste.service'
 import { getTerminalBackgroundColor } from '../helpers'
 
 
@@ -129,6 +130,7 @@ export class BaseTerminalTabComponent<P extends BaseTerminalProfile> extends Bas
     protected translate: TranslateService
     protected multifocus: MultifocusService
     protected themes: ThemesService
+    protected imagePaste: ImagePasteService
     // Deps end
 
     protected logger: Logger
@@ -208,6 +210,7 @@ export class BaseTerminalTabComponent<P extends BaseTerminalProfile> extends Bas
         this.translate = injector.get(TranslateService)
         this.multifocus = injector.get(MultifocusService)
         this.themes = injector.get(ThemesService)
+        this.imagePaste = injector.get(ImagePasteService)
 
         this.logger = this.log.create('baseTerminalTab')
         this.setTitle(this.translate.instant('Terminal'))
@@ -531,6 +534,28 @@ export class BaseTerminalTabComponent<P extends BaseTerminalProfile> extends Bas
     }
 
     async paste (): Promise<void> {
+        // Check for image in clipboard first
+        if (this.imagePaste.isImagePasteEnabled() && this.platform.hasClipboardImage()) {
+            const imageData = this.platform.readClipboardImage()
+            if (imageData) {
+                // Get current working directory for 'cwd' mode
+                let cwd: string | null = null
+                if (this.session?.supportsWorkingDirectory()) {
+                    cwd = await this.session.getWorkingDirectory()
+                }
+
+                const filePath = await this.imagePaste.saveClipboardImage(imageData, cwd)
+                if (filePath) {
+                    const formattedPath = this.imagePaste.formatPathForShell(filePath)
+                    this.sendInput(formattedPath)
+                    this.notifications.notice(this.translate.instant('Image pasted: {path}', { path: filePath }))
+                    return
+                } else {
+                    this.notifications.error(this.translate.instant('Failed to save clipboard image'))
+                }
+            }
+        }
+
         let data = this.platform.readClipboard()
         if (this.hostApp.platform === Platform.Windows) {
             data = data.replaceAll('\r\n', '\r')

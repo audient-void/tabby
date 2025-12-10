@@ -53,6 +53,10 @@ export class TerminalConfigProvider extends ConfigProvider {
             sixel: true,
             minimumContrastRatio: 4,
             trimWhitespaceOnPaste: true,
+            imagePaste: true,
+            imagePasteLocation: 'temp',
+            imagePasteTempDirectory: '',
+            imagePasteCleanupOnExit: true,
         },
     }
 

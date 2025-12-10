@@ -162,6 +162,46 @@ div.mt-4
             (ngModelChange)='config.save()',
         )
 
+    .form-line(*ngIf='hostApp.platform !== Platform.Web')
+        .header
+            .title(translate) Paste images from clipboard
+            .description(translate) When pasting, save clipboard images to a file and paste the path
+        toggle(
+            [(ngModel)]='config.store.terminal.imagePaste',
+            (ngModelChange)='config.save()',
+        )
+
+    .form-line(*ngIf='hostApp.platform !== Platform.Web && config.store.terminal.imagePaste')
+        .header
+            .title(translate) Image paste location
+            .description(translate) Where to save pasted images
+        select.form-control(
+            [(ngModel)]='config.store.terminal.imagePasteLocation',
+            (ngModelChange)='config.save()'
+        )
+            option(ngValue='temp', translate) Temporary directory
+            option(ngValue='cwd', translate) Current working directory
+
+    .form-line(*ngIf='hostApp.platform !== Platform.Web && config.store.terminal.imagePaste && config.store.terminal.imagePasteLocation === "temp"')
+        .header
+            .title(translate) Custom temp directory
+            .description(translate) Leave empty to use system temp folder
+        input.form-control(
+            type='text',
+            placeholder='',
+            [(ngModel)]='config.store.terminal.imagePasteTempDirectory',
+            (ngModelChange)='config.save()',
+        )
+
+    .form-line(*ngIf='hostApp.platform !== Platform.Web && config.store.terminal.imagePaste && config.store.terminal.imagePasteLocation === "temp"')
+        .header
+            .title(translate) Cleanup pasted images on exit
+            .description(translate) Delete images saved to temp directory when Tabby closes
+        toggle(
+            [(ngModel)]='config.store.terminal.imagePasteCleanupOnExit',
+            (ngModelChange)='config.save()',
+        )
+
 div.mt-4
     h3(translate) Sound
 

@@ -7,6 +7,12 @@ export interface ClipboardContent {
     html?: string
 }
 
+export interface ClipboardImageData {
+    data: Buffer
+    width: number
+    height: number
+}
+
 export interface MessageBoxOptions {
     type: 'warning'|'error'
     message: string
@@ -152,6 +158,8 @@ export abstract class PlatformService {
 
     abstract readClipboard (): string
     abstract setClipboard (content: ClipboardContent): void
+    abstract readClipboardImage (): ClipboardImageData | null
+    abstract hasClipboardImage (): boolean
     abstract loadConfig (): Promise<string>
     abstract saveConfig (content: string): Promise<void>
 
